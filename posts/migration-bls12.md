@@ -28,10 +28,9 @@ A pairing-friendly curve has a second attack surface. The pairing $e: \mathbb{G}
 
 ### The Special Number Field Sieve (SNFS)
 
-The finite field side is also where the parameters hurt. BN and BLS curves are generated from a polynomial parametrization: $p$ and $r$ are the values of small-degree polynomials at a seed $u$. This is what makes the curves efficient, but it gives the field a *special* form, exploited by the Special NFS (SNFS) and, for extension fields, the Special Tower NFS (STNFS). The [extended tower NFS of Kim and Barbulescu](https://eprint.iacr.org/2015/1027), presented at CRYPTO 2016, prompted the reassessment of pairing key sizes. [Guillevic and Singh (Table 8)](https://journals.flvc.org/mathcryptology/article/view/125142) estimate a total STNFS cost of about $2^{102}$ operations for their BN-254 curve, which uses a different seed from Ethereum’s alt_bn128. With the same conservative RSA-240 filtering conventions,  [Chai and Fan](https://x.com/Raullen/status/2130522955893682391) price their reconstruction of the Guillevic–Singh baseline at $2^{85.30}$ elliptic-curve scalar multiplications (ECMUL) and their own precomputation at $2^{79.45}$ ECMUL, **a modeled gain of 5.85 bits within Chai and Fan’s reconstruction**. Their headline estimate of about $2^{68}$ ECMUL uses a different, calibrated scenario and depends on how small the BN254 matrix will be after filtering. 
+The finite field side is also where the parameters hurt. BN and BLS curves are generated from a polynomial parametrization: $p$ and $r$ are the values of small-degree polynomials at a seed $u$. This is what makes the curves efficient, but it gives the field a *special* form, exploited by the Special NFS (SNFS) and, for extension fields, the Special Tower NFS (STNFS). The [extended tower NFS of Kim and Barbulescu](https://eprint.iacr.org/2015/1027), presented at CRYPTO 2016, prompted the reassessment of pairing key sizes. [Guillevic and Singh (Table 8)](https://journals.flvc.org/mathcryptology/article/view/125142) estimate a total STNFS cost of about $2^{102}$ operations for their BN-254 curve, which uses a different seed from Ethereum’s alt_bn128. 
 
-
-The 2026 ledgers also account for work such as duplicate removal and the final descent to a particular target. The same methods apply to BLS12-381, which was chosen in 2017 with this threat in mind. Under [Botrel’s assumptions](https://eprint.iacr.org/2026/2831), a complete run costs about $2^{95.4}$ scalar 64-bit ARM instructions on Ethereum’s BN254 and $2^{120.4}$ on BLS12-381. These two figures use the same unit. Guillevic and Singh use a different cost model.
+We provide a common metric to compare the recent works from [Botrel’s assumptions](https://eprint.iacr.org/2026/2831) and [Chai and Fan](https://x.com/Raullen/status/2130522955893682391) coming both from CurveSma.sh project reverse.
 
 #### Comparing the BN254 work estimates
 
@@ -41,28 +40,40 @@ $$
 \begin{array}{lrr}
 \textbf{Estimate} & \textbf{ECMUL equiv.} & \textbf{Scalar ARM64 ops} \\
 \hline
-\text{Guillevic–Singh (BN-254)}     & c_G\,2^{85} & c_G\,2^{102} \\
-\text{Same estimator (Ethereum)}     & c_E\,2^{86} & c_E\,2^{103} \\
-\text{Botrel (H3, complete run)}         & 2^{78.43} & 2^{95.43} \\
-\text{Botrel (our strict projection)}^{\dagger} & 2^{87.6}\text{–}2^{88.3} & 2^{104.6}\text{–}2^{105.3} \\
+\text{Guillevic–Singh (BN-254) (H1 calibrated)}     & c_G\,2^{85} & c_G\,2^{102} \\
+\text{Botrel (H3 calibrated)}         & 2^{78.43} & 2^{95.43} \\
+\text{Botrel (H1 calibrated)} & 2^{87.6}\text{–}2^{88.3} & 2^{104.6}\text{–}2^{105.3} \\
 \hline
 \text{Chai (CurveSmash v138, 39\%)} & 2^{72.03} & 2^{89.03} \\
-\text{Chai–Fan (calibrated)}         & 2^{67.85}\text{–}2^{68.54} & (2^{84.85}\text{–}2^{85.54})^{*} \\
-\text{Chai–Fan (direct)}             & 2^{69.49}\text{–}2^{70.18} & (2^{86.49}\text{–}2^{87.18})^{*} \\
-\text{Chai–Fan (strict)}             & 2^{79.45} & (2^{96.45})^{*} \\
-\text{Chai–Fan (strict baseline)}    & 2^{85.30} & (2^{102.30})^{*}
+\text{Chai–Fan (H4 calibrated)}         & 2^{67.85}\text{–}2^{68.54} & 2^{84.85}\text{–}2^{85.54} \\
+\text{Chai–Fan (H1 calibrated)}             & 2^{79.45} & 2^{96.45} \\
 \end{array}
 $$
 
-The first two studies report $2^{102}$ and $2^{103}$ model operations for different BN seeds. The factors $c_G$ and $c_E$ are the unknown average scalar instructions per model operation for each seed. Botrel’s complete-run estimate also relies on an aggressive filtering assumption. Under H3, filtering preserves the information needed to recover the observed ideal logs, and the residual matrix stays within the projected size and density at full BN254 scale. Raullen Chai submitted v138 to CurveSmash. Its score of $2^{74.7412}$ CurveSmash units covers a target logarithm at the challenge’s 39% success threshold. [Guillevic–Singh, Table 8](https://journals.flvc.org/mathcryptology/article/view/125142) · [Aranha–El Housni–Guillevic, Table 6](https://eprint.iacr.org/2022/586) · [Botrel, §6.2 and Tables 8–9, 11](https://eprint.iacr.org/2026/2831) · [CurveSmash v138](https://github.com/Layr-Labs/curvesma.sh/pull/6461)
+The original Guillevic study reports $2^{102}$ and $2^{103}$ model operations for different BN seeds. The factor $c_G$ is the unknown average scalar instructions per model operation for each seed. 
 
-$\dagger$ **Our projection for Botrel under stricter filtering.** In Chai and Fan’s Table 5, strict RSA-240 precomputation costs $2^{79.45}$ ECMUL, compared with $2^{69.49}$–$2^{70.18}$ in their direct scenarios. Suppose the same cost multiplier $R$ ($2^{9.27}$–$2^{9.96}$) applies to Botrel’s precomputation. Keeping his 8.5% descent share at its original cost gives $2^{95.43}(0.915R+0.085)$ scalar ARM64 instructions for a complete run. The range reflects the choice of direct scenario. It includes a change in collection parameters, so it cannot isolate the cost of filtering alone. Its applicability to Botrel’s model is an additional assumption. [Chai and Fan, Table 5 and Appendix B.1](https://x.com/Raullen/status/2130522955893682391) · [Botrel, Appendix A.2](https://eprint.iacr.org/2026/2831)
+Botrel’s complete-run estimate  relies on an aggressive filtering assumption H3. Under H3, filtering preserves the information needed to recover the observed ideal logs, and the residual matrix stays within the projected size and density at full BN254 scale. Raullen Chai submitted v138 to CurveSmash. Similarly, the efficiency mainly comes from a H4 hypothesis. Its score of $2^{74.7412}$ CurveSmash units covers a target logarithm at the challenge’s 39% success threshold.
 
-\* The last four rows express precomputation costs using the ECMUL convention in Chai and Fan’s *BN254 Below 70 Bits* (Table 1 and Appendix B.1). Multiplying their rounded ECMUL figures by $2^{17}$ gives nominal instruction equivalents. Their direct model uses NEON vector instructions, so its nominal total cannot be read as a scalar-only implementation count. The final two rows use the same RSA-240 filtering ratios.
+
+$$
+\begin{array}{llr}
+\textbf{Model} & \textbf{Assumed final width} & \textbf{Share remaining} \\
+\hline
+\text{H1: Guillevic–Singh} & N = 5\%           & \text{5\%} \\
+\text{H3: Botrel}          & N \le 7.0\times10^{-6}U' + 6   & \text{1 in 143 K} \\
+\text{H4: Chai (v138)}     & c_M \le 2.3\times10^{-8}U'     & \text{1 in 43.5 M}
+\end{array}
+$$
+
+Guillevic–Singh use the factor-base size $5\%    $ as their denominator. Botrel and Chai use the number $U'$ of potential ideal orbits in their respective models. Both extrapolate an upper bound on the final matrix width at BN254 scale.
+
+**Projection for Botrel under H1 stricter filtering.** In Chai and Fan’s Table 5, strict RSA-240 precomputation costs $2^{79.45}$ ECMUL, compared with $2^{69.49}$–$2^{70.18}$ in their direct scenarios. Suppose the same cost multiplier $R$ ($2^{9.27}$–$2^{9.96}$) applies to Botrel’s precomputation. Keeping his 8.5% descent share at its original cost gives $2^{95.43}(0.915R+0.085)$ scalar ARM64 instructions for a complete run. The range reflects the choice of direct scenario. It includes a change in collection parameters, so it cannot isolate the cost of filtering alone. Its applicability to Botrel’s model is an additional assumption. 
+
+ The last four rows express precomputation costs using the ECMUL convention in Chai and Fan’s *BN254 Below 70 Bits* (Table 1 and Appendix B.1). Multiplying their rounded ECMUL figures by $2^{17}$ gives nominal instruction equivalents. Their direct model uses NEON vector instructions, so its nominal total cannot be read as a scalar-only implementation count. The final two row use the same RSA-240 filtering ratios.
 
 **The projected saving from solving a much smaller matrix depends entirely on an unproven filtering assumption.** What matters is which prime ideals appear together in the relations. Chai’s order-6 v138 submission explicitly lists the extrapolation of filtered matrix size and density under its exploratory heuristics H3/H3-left. Its synthetic tests reach $2^{33}$ potential columns, compared with roughly $2^{57}$ in the BN254 projection. The calibrated and direct estimates in Chai and Fan’s paper share the assumption that real BN254 relations leave a sufficiently small matrix, but use an order-12 tower and different parameters. The paper calibrates against v109-gt. Its strict scenario instead applies empirical RSA-240 filtering ratios. These estimates therefore provide no independent confirmation of the BN254 matrix width. Chai and Fan’s MNT6-124 run left 4.60 million columns from 29.85 million real relations. **The assumption that BN254 yields a core of the predicted size remains unproven.** [v138, declared heuristics](https://github.com/raullenchai/open-research/blob/0505f326dc4ee93907809172e4e8f6e5236c2780/bn254-curvesmash/bn254-gt-dlp/bn254-c6-tgcsr-v138-gt/proof.md#L46-L50)
 
-**What the BN80 challenge showed.** We asked publicly whether BN80 could be broken from scratch on a laptop in a few hours. That time was our extrapolation, and we likely underestimated the cost of collecting relations. Chai and Fan took up the filtering question and completed a run on the smaller `conj-bn32` curve in 91.1 minutes. Even after they corrected the generator, it predicted about **14,300 surviving columns**, against **28,564** from real relations. The authors now explicitly rule out using the generator to predict absolute matrix widths on BN80 Special48 or BN254. **The BN254 linear-algebra saving still depends on obtaining the projected matrix width from real relations.** [Authors’ run report](https://github.com/raullenchai/open-research/blob/34f50e32af75db05d293cc53446ce925636f0c2c/bn80-filtering-poc/REAL_E2E_RUN_REPORT.md) · [Authors’ correction and scope clarification, lines 39–43](https://github.com/raullenchai/open-research/blob/34f50e32af75db05d293cc53446ce925636f0c2c/bn80-filtering-poc/README.md#L39-L43)
+**What the BN80 challenge showed.** We asked publicly whether BN80 could be broken from scratch on a laptop in a few hours. That time was our extrapolation, and we likely underestimated the cost of collecting relations. Chai and Fan took up the filtering question and completed a run on the smaller `conj-bn32` curve in 91.1 minutes. Even after they corrected the generator, it predicted about **14,300 surviving columns**, against **28,564** from real relations. The authors now [explicitly rule out](https://github.com/raullenchai/open-research/blob/34f50e32af75db05d293cc53446ce925636f0c2c/bn80-filtering-poc/README.md#L39-L43) using the generator to predict absolute matrix widths on BN80 Special48 or BN254. **The BN254 linear-algebra saving still depends on obtaining the projected matrix width from real relations.** [See Chai run report](https://github.com/raullenchai/open-research/blob/34f50e32af75db05d293cc53446ce925636f0c2c/bn80-filtering-poc/REAL_E2E_RUN_REPORT.md).
 
 A core twice as wide would roughly quadruple the linear algebra work at the same average row weight. If too many ideals appear only once, a campaign could spend its entire budget of 9 billion dollars collecting valid relations and still have too few independent equations after filtering to build the log table. **In that scenario, the entire $9 billion would be lost.** Our team is currently assessing the validity of these extrapolations, a nontrivial task. Among other discussions, the memory model assumes a flat RAM, even for 220 terabytes, which is stated false by many models, as explained in [this post](https://vitalik.eth.limo/general/2025/10/05/memory13.html) by Vitalik, where the cost is closer to $O(N^{1/3})$.
 

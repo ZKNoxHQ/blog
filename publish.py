@@ -60,6 +60,7 @@ NAV_LINKS = [
         ('ZKNOX hardware apps', WEBSITE + '/sideloader.html', False),
         ('Rust Railgun wallet', 'https://railgun-hardware.netlify.app/', True),
         ('PQ 4337 wallet', 'https://pq4337.netlify.app/', True),
+        ('ZKNOX bunker', WEBSITE + '/bunker.html', False),
     ]),
     ('Blog', BLOG, False, None),
     ('Media', WEBSITE + '/media.html', False, None),
